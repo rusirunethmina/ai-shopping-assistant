@@ -1,0 +1,601 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>baisapp.com · Shop & Support</title>
+<style>
+  :root {
+    --bg: #efeae2;
+    --panel: #ffffff;
+    --header: #008069;
+    --header-text: #ffffff;
+    --bubble-in: #ffffff;
+    --bubble-out: #d9fdd3;
+    --text: #111b21;
+    --muted: #667781;
+    --chip: #ffffff;
+    --chip-border: #d1d7db;
+    --chip-hover: #f0f2f5;
+    --input-bg: #ffffff;
+    --footer: #f0f2f5;
+    --accent: #00a884;
+    --tool-bg: #fff7d6;
+    --tool-text: #7a5b00;
+    --error-bg: #fde2e1;
+    --error-text: #a12622;
+    --wallpaper: radial-gradient(rgba(0,0,0,.035) 1px, transparent 1px);
+    --shadow: 0 1px 0.5px rgba(11,20,26,.13);
+  }
+  [data-theme="dark"] {
+    --bg: #0b141a;
+    --panel: #111b21;
+    --header: #202c33;
+    --header-text: #e9edef;
+    --bubble-in: #202c33;
+    --bubble-out: #005c4b;
+    --text: #e9edef;
+    --muted: #8696a0;
+    --chip: #202c33;
+    --chip-border: #2a3942;
+    --chip-hover: #2a3942;
+    --input-bg: #2a3942;
+    --footer: #202c33;
+    --accent: #00a884;
+    --tool-bg: #3a3218;
+    --tool-text: #f5d76e;
+    --error-bg: #4a1d1c;
+    --error-text: #ffb4ae;
+    --wallpaper: radial-gradient(rgba(255,255,255,.03) 1px, transparent 1px);
+    --shadow: 0 1px 0.5px rgba(0,0,0,.4);
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    display: flex;
+    justify-content: center;
+  }
+  .app {
+    width: 100%;
+    max-width: 880px;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    background: var(--bg);
+    box-shadow: 0 0 24px rgba(0,0,0,.15);
+  }
+
+  /* Header */
+  header {
+    background: var(--header);
+    color: var(--header-text);
+    padding: 10px 16px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .avatar {
+    width: 40px; height: 40px; border-radius: 50%;
+    background: var(--accent);
+    display: grid; place-items: center;
+    font-weight: 700; color: #fff; flex-shrink: 0;
+  }
+  .title { flex: 1; min-width: 0; }
+  .title h1 { font-size: 16px; margin: 0; font-weight: 600; }
+  .title .sub { font-size: 12.5px; opacity: .85; display: flex; align-items: center; gap: 6px; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: #9aa5ab; display: inline-block; }
+  .dot.ok { background: #25d366; }
+  .dot.bad { background: #ff5c5c; }
+  .hbtn {
+    background: transparent;
+    color: var(--header-text);
+    border: 1px solid rgba(255,255,255,.35);
+    border-radius: 18px;
+    padding: 6px 12px;
+    font-size: 13px;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .hbtn:hover { background: rgba(255,255,255,.12); }
+  .icon-btn { padding: 6px 10px; }
+
+  /* Sample prompts */
+  .samples {
+    display: flex;
+    gap: 8px;
+    padding: 10px 12px;
+    overflow-x: auto;
+    background: var(--footer);
+    border-bottom: 1px solid var(--chip-border);
+    scrollbar-width: thin;
+  }
+  .chip {
+    flex-shrink: 0;
+    background: var(--chip);
+    color: var(--text);
+    border: 1px solid var(--chip-border);
+    border-radius: 16px;
+    padding: 6px 12px;
+    font-size: 13px;
+    cursor: pointer;
+  }
+  .chip:hover { background: var(--chip-hover); border-color: var(--accent); }
+  .chip:disabled { opacity: .5; cursor: not-allowed; }
+
+  /* Messages */
+  main {
+    flex: 1;
+    overflow-y: auto;
+    padding: 18px 6%;
+    background-color: var(--bg);
+    background-image: var(--wallpaper);
+    background-size: 18px 18px;
+  }
+  .row { display: flex; margin: 4px 0; }
+  .row.user { justify-content: flex-end; }
+  .bubble {
+    max-width: 75%;
+    padding: 7px 10px 18px;
+    border-radius: 8px;
+    position: relative;
+    box-shadow: var(--shadow);
+    font-size: 14.5px;
+    line-height: 1.42;
+    white-space: pre-wrap;
+    word-wrap: break-word;
+  }
+  .row.bot .bubble { background: var(--bubble-in); border-top-left-radius: 0; }
+  .row.user .bubble { background: var(--bubble-out); border-top-right-radius: 0; }
+  .bubble .time {
+    position: absolute; right: 8px; bottom: 3px;
+    font-size: 11px; color: var(--muted);
+  }
+  .bubble.error { background: var(--error-bg) !important; color: var(--error-text); }
+  .tools-used { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; }
+  .tool-tag {
+    font-size: 11px; font-family: ui-monospace, Menlo, monospace;
+    background: rgba(0,168,132,.12); color: var(--accent);
+    border-radius: 4px; padding: 1px 6px;
+  }
+  .day {
+    text-align: center; margin: 8px 0 14px;
+  }
+  .day span {
+    background: var(--panel); color: var(--muted);
+    font-size: 12px; padding: 5px 12px; border-radius: 8px; box-shadow: var(--shadow);
+  }
+
+  /* Tool status badge */
+  .status-wrap { display: flex; justify-content: center; margin: 8px 0; }
+  .status {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: var(--tool-bg); color: var(--tool-text);
+    font-size: 12.5px; padding: 6px 12px; border-radius: 14px;
+    box-shadow: var(--shadow);
+  }
+  .spinner {
+    width: 12px; height: 12px; border-radius: 50%;
+    border: 2px solid currentColor; border-right-color: transparent;
+    animation: spin .8s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .typing { display: inline-flex; gap: 3px; }
+  .typing i {
+    width: 6px; height: 6px; border-radius: 50%; background: var(--muted);
+    animation: blink 1.2s infinite ease-in-out;
+  }
+  .typing i:nth-child(2) { animation-delay: .2s; }
+  .typing i:nth-child(3) { animation-delay: .4s; }
+  @keyframes blink { 0%, 80%, 100% { opacity: .25; } 40% { opacity: 1; } }
+
+  /* Composer */
+  footer {
+    background: var(--footer);
+    padding: 10px 12px;
+    display: flex; gap: 8px; align-items: center;
+  }
+  footer input {
+    flex: 1;
+    background: var(--input-bg);
+    color: var(--text);
+    border: none; outline: none;
+    border-radius: 22px;
+    padding: 11px 16px;
+    font-size: 15px;
+  }
+  footer input::placeholder { color: var(--muted); }
+  .send {
+    width: 44px; height: 44px; border-radius: 50%;
+    border: none; background: var(--accent); color: #fff;
+    cursor: pointer; display: grid; place-items: center;
+  }
+  .send:disabled { opacity: .5; cursor: not-allowed; }
+  .send svg { width: 20px; height: 20px; }
+
+  /* Product cards */
+  .bubble.has-cards { max-width: 92%; }
+  .cards {
+    display: flex; gap: 8px; overflow-x: auto; margin-top: 8px; padding-bottom: 4px;
+    white-space: normal; scrollbar-width: thin;
+  }
+  .card {
+    flex: 0 0 158px; background: var(--panel); border: 1px solid var(--chip-border);
+    border-radius: 10px; overflow: hidden; display: flex; flex-direction: column;
+    cursor: pointer; transition: border-color .15s, transform .15s;
+  }
+  .card:hover { border-color: var(--accent); transform: translateY(-1px); }
+  .card .img {
+    position: relative; height: 128px; background: #fff;
+    display: grid; place-items: center;
+  }
+  .card img { max-width: 100%; max-height: 100%; object-fit: contain; }
+  .card .badge {
+    position: absolute; top: 6px; left: 6px; font-size: 10.5px; font-weight: 700;
+    padding: 2px 6px; border-radius: 4px; color: #fff; background: #e0245e;
+  }
+  .card .badge.oos { background: #667781; }
+  .card .body { padding: 7px 8px 8px; display: flex; flex-direction: column; gap: 3px; flex: 1; }
+  .card .brand { font-size: 10.5px; color: var(--muted); text-transform: uppercase; letter-spacing: .03em; }
+  .card .name {
+    font-size: 12.5px; font-weight: 600; line-height: 1.25;
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+  }
+  .card .price { font-size: 13.5px; font-weight: 700; color: var(--accent); margin-top: auto; }
+  .card .price s { font-size: 11px; font-weight: 400; color: var(--muted); margin-left: 4px; }
+  .card .meta { font-size: 11px; color: var(--muted); display: flex; justify-content: space-between; }
+  .card .meta .low { color: #d97706; }
+  .card .meta .out { color: #e0245e; }
+  .card.order { flex-basis: 100%; flex-direction: row; cursor: default; }
+  .card.order:hover { transform: none; border-color: var(--chip-border); }
+  .card.order .img { height: 84px; width: 84px; flex-shrink: 0; }
+
+  @media (max-width: 600px) {
+    main { padding: 14px 3%; }
+    .bubble { max-width: 88%; }
+    .hide-sm { display: none; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="avatar">🛍️</div>
+    <div class="title">
+      <h1>baisapp.com · Shop &amp; Support</h1>
+      <div class="sub"><span id="healthDot" class="dot"></span><span id="healthText">Checking connection…</span></div>
+    </div>
+    <button class="hbtn icon-btn" id="themeBtn" title="Toggle dark / light mode">🌓</button>
+    <button class="hbtn hide-sm" id="resetDataBtn" title="Restore orders.json to its original sample data">Reset Data</button>
+    <button class="hbtn" id="resetBtn" title="Clear this conversation">Reset Chat</button>
+  </header>
+
+  <div class="samples" id="samples">
+    <button class="chip">What do you sell?</button>
+    <button class="chip">Show me smartphones under 150 OMR</button>
+    <button class="chip">I need wireless headphones</button>
+    <button class="chip">Tell me about P-1007</button>
+    <button class="chip">Is the Galaxy Tab S8+ in stock?</button>
+    <button class="chip">Show me perfumes</button>
+    <button class="chip">Kitchen appliances on sale</button>
+    <button class="chip">Where is order ORD-101?</button>
+    <button class="chip">Check payment for ORD-102</button>
+    <button class="chip">Cancel order ORD-103</button>
+    <button class="chip">Can I cancel ORD-107?</button>
+    <button class="chip">Was ORD-104 refunded?</button>
+    <button class="chip">Track order ORD-999</button>
+  </div>
+
+  <main id="messages"></main>
+
+  <footer>
+    <input id="input" type="text" placeholder="Type a message" autocomplete="off" autofocus>
+    <button class="send" id="sendBtn" title="Send">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M2 21l21-9L2 3v7l15 2-15 2z"/></svg>
+    </button>
+  </footer>
+</div>
+
+<script>
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const messagesEl = $("messages");
+  const inputEl = $("input");
+  const sendBtn = $("sendBtn");
+  const chips = document.querySelectorAll(".chip");
+
+  const TOOL_LABELS = {
+    search_products: "Searching the catalog...",
+    get_product_details: "Fetching product details...",
+    list_categories: "Loading store categories...",
+    get_order_details: "Checking order database...",
+    get_payment_status: "Checking payment records...",
+    cancel_order: "Processing cancellation request...",
+  };
+
+  let sessionId = sessionStorage.getItem("bais_session") || null;
+  let busy = false;
+
+  // ---------- Theme ----------
+  const savedTheme = localStorage.getItem("bais_theme") ||
+    (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+  document.documentElement.dataset.theme = savedTheme;
+  $("themeBtn").onclick = () => {
+    const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+    document.documentElement.dataset.theme = next;
+    localStorage.setItem("bais_theme", next);
+  };
+
+  // ---------- Health ----------
+  async function checkHealth() {
+    try {
+      const r = await fetch("/api/health");
+      const h = await r.json();
+      const dot = $("healthDot"), txt = $("healthText");
+      if (h.ollama && h.model_available) {
+        dot.className = "dot ok"; txt.textContent = `online · ${h.model}`;
+      } else if (h.ollama) {
+        dot.className = "dot bad"; txt.textContent = `model ${h.model} not found — run: ollama pull ${h.model}`;
+      } else {
+        dot.className = "dot bad"; txt.textContent = "Ollama offline — run: ollama serve";
+      }
+    } catch {
+      $("healthDot").className = "dot bad"; $("healthText").textContent = "server unreachable";
+    }
+  }
+
+  // ---------- Rendering ----------
+  const now = () => new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+
+  function scrollDown() { messagesEl.scrollTop = messagesEl.scrollHeight; }
+
+  const omr = (n) => Number(n).toFixed(3) + " OMR";
+
+  function el(tag, cls, text) {
+    const e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text != null) e.textContent = text;
+    return e;
+  }
+
+  function productCard(p) {
+    const c = el("div", "card");
+    c.title = `Ask about ${p.product_id}`;
+    const img = el("div", "img");
+    const im = el("img"); im.src = p.image; im.alt = p.name; im.loading = "lazy";
+    img.appendChild(im);
+    if (!p.in_stock) img.appendChild(el("span", "badge oos", "Out of stock"));
+    else if (p.compare_at_price_omr) {
+      const pct = Math.round((1 - p.price_omr / p.compare_at_price_omr) * 100);
+      img.appendChild(el("span", "badge", `-${pct}%`));
+    }
+    const body = el("div", "body");
+    body.appendChild(el("div", "brand", p.brand));
+    body.appendChild(el("div", "name", p.name));
+    const price = el("div", "price", omr(p.price_omr));
+    if (p.compare_at_price_omr) price.appendChild(el("s", null, omr(p.compare_at_price_omr)));
+    body.appendChild(price);
+    const meta = el("div", "meta");
+    meta.appendChild(el("span", null, `★ ${Number(p.rating).toFixed(1)}`));
+    const st = !p.in_stock ? el("span", "out", "Sold out")
+      : p.stock_qty <= 5 ? el("span", "low", `Only ${p.stock_qty} left`)
+      : el("span", null, "In stock");
+    meta.appendChild(st);
+    body.appendChild(meta);
+    c.appendChild(img); c.appendChild(body);
+    c.onclick = () => send(`Tell me more about ${p.product_id}`);
+    return c;
+  }
+
+  function orderCard(o) {
+    const c = el("div", "card order");
+    const img = el("div", "img");
+    const im = el("img"); im.src = o.image; im.alt = o.item_name; img.appendChild(im);
+    const body = el("div", "body");
+    body.appendChild(el("div", "brand", `${o.order_id} · ${o.order_status}`));
+    body.appendChild(el("div", "name", o.item_name));
+    body.appendChild(el("div", "meta", `Qty ${o.quantity} · ${o.delivery_city} · ${o.order_date}`));
+    body.appendChild(el("div", "price", omr(o.amount_omr)));
+    c.appendChild(img); c.appendChild(body);
+    return c;
+  }
+
+  // Turn tool results into visual cards (products, or the order's item).
+  function cardsFromResult(name, r) {
+    if (!r) return [];
+    if (name === "search_products" && r.products) return r.products.map((p) => ({ kind: "p", data: p }));
+    if (name === "get_product_details" && r.product) return [{ kind: "p", data: r.product }];
+    if ((name === "get_order_details" || name === "cancel_order") && r.order && r.order.image)
+      return [{ kind: "o", data: r.order }];
+    return [];
+  }
+
+  function addBubble(role, text, { error = false, tools = [], cards = [] } = {}) {
+    const row = document.createElement("div");
+    row.className = `row ${role}`;
+    const b = document.createElement("div");
+    b.className = "bubble" + (error ? " error" : "") + (cards.length ? " has-cards" : "");
+    // Render **bold** from the model safely (text nodes only, no innerHTML).
+    String(text).split(/\*\*(.+?)\*\*/g).forEach((part, i) =>
+      b.appendChild(i % 2 ? el("strong", null, part) : document.createTextNode(part)));
+    if (cards.length) {
+      const wrap = el("div", "cards");
+      const seen = new Set();
+      cards.forEach(({ kind, data }) => {
+        const key = kind + (data.product_id || data.order_id);
+        if (seen.has(key)) return;
+        seen.add(key);
+        wrap.appendChild(kind === "p" ? productCard(data) : orderCard(data));
+      });
+      b.appendChild(wrap);
+    }
+    if (tools.length) {
+      const t = document.createElement("div");
+      t.className = "tools-used";
+      tools.forEach((name) => {
+        const tag = document.createElement("span");
+        tag.className = "tool-tag";
+        tag.textContent = "🔧 " + name;
+        t.appendChild(tag);
+      });
+      b.appendChild(t);
+    }
+    const time = document.createElement("span");
+    time.className = "time";
+    time.textContent = now();
+    b.appendChild(time);
+    row.appendChild(b);
+    messagesEl.appendChild(row);
+    scrollDown();
+  }
+
+  let statusEl = null;
+  function showStatus(text, isTool) {
+    if (!statusEl) {
+      statusEl = document.createElement("div");
+      statusEl.className = "status-wrap";
+      messagesEl.appendChild(statusEl);
+    }
+    statusEl.innerHTML = "";
+    const s = document.createElement("div");
+    s.className = "status";
+    if (isTool) {
+      const sp = document.createElement("span"); sp.className = "spinner"; s.appendChild(sp);
+    } else {
+      const ty = document.createElement("span"); ty.className = "typing";
+      ty.innerHTML = "<i></i><i></i><i></i>"; s.appendChild(ty);
+    }
+    const label = document.createElement("span"); label.textContent = text; s.appendChild(label);
+    statusEl.appendChild(s);
+    messagesEl.appendChild(statusEl); // keep at bottom
+    scrollDown();
+  }
+  function clearStatus() { if (statusEl) { statusEl.remove(); statusEl = null; } }
+
+  function welcome() {
+    messagesEl.innerHTML = "";
+    const d = document.createElement("div");
+    d.className = "day"; d.innerHTML = "<span>Today</span>";
+    messagesEl.appendChild(d);
+    addBubble("bot",
+      "👋 Hi! I'm Bais, your baisapp.com shopping assistant.\n" +
+      "I can help you find products — phones, laptops, audio, home & kitchen, fashion, fragrances and more — " +
+      "check prices and stock, and support you with orders, payments and cancellations.\n\n" +
+      "🚚 Free delivery across Oman on orders over 20 OMR · 14-day free returns\n\n" +
+      "What are you shopping for today? Or share an order ID (e.g. ORD-101).");
+  }
+
+  function setBusy(v) {
+    busy = v;
+    sendBtn.disabled = v;
+    chips.forEach((c) => (c.disabled = v));
+  }
+
+  // ---------- Chat ----------
+  async function send(text) {
+    text = (text || "").trim();
+    if (!text || busy) return;
+    addBubble("user", text);
+    inputEl.value = "";
+    setBusy(true);
+    showStatus("Thinking...", false);
+
+    const toolsUsed = [];
+    let cards = [];
+    let gotFinal = false;
+    try {
+      const resp = await fetch("/api/chat", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ message: text, session_id: sessionId }),
+      });
+      if (!resp.ok || !resp.body) throw new Error(`Server returned ${resp.status}`);
+
+      const reader = resp.body.getReader();
+      const decoder = new TextDecoder();
+      let buf = "";
+      while (true) {
+        const { value, done } = await reader.read();
+        if (done) break;
+        buf += decoder.decode(value, { stream: true });
+        let nl;
+        while ((nl = buf.indexOf("\n")) >= 0) {
+          const line = buf.slice(0, nl).trim();
+          buf = buf.slice(nl + 1);
+          if (!line) continue;
+          const ev = JSON.parse(line);
+          switch (ev.type) {
+            case "session":
+              sessionId = ev.session_id;
+              sessionStorage.setItem("bais_session", sessionId);
+              break;
+            case "status":
+              showStatus(ev.text, false);
+              break;
+            case "tool_call":
+              toolsUsed.push(ev.name);
+              showStatus(ev.text || TOOL_LABELS[ev.name] || `Running ${ev.name}...`, true);
+              break;
+            case "tool_result":
+              console.log("[tool result]", ev.name, ev.result);
+              cards = cards.concat(cardsFromResult(ev.name, ev.result));
+              break;
+            case "final":
+              clearStatus();
+              addBubble("bot", ev.text, { tools: toolsUsed, cards: cards.slice(0, 10) });
+              gotFinal = true;
+              break;
+            case "error":
+              clearStatus();
+              addBubble("bot", "⚠️ " + ev.text, { error: true });
+              gotFinal = true;
+              break;
+          }
+        }
+      }
+      if (!gotFinal) { clearStatus(); addBubble("bot", "⚠️ No response received.", { error: true }); }
+    } catch (err) {
+      clearStatus();
+      addBubble("bot", "⚠️ " + err.message, { error: true });
+    } finally {
+      setBusy(false);
+      inputEl.focus();
+    }
+  }
+
+  sendBtn.onclick = () => send(inputEl.value);
+  inputEl.addEventListener("keydown", (e) => {
+    if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); send(inputEl.value); }
+  });
+  chips.forEach((c) => (c.onclick = () => send(c.textContent)));
+
+  $("resetBtn").onclick = async () => {
+    if (busy) return;
+    try {
+      await fetch("/api/reset", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ session_id: sessionId }),
+      });
+    } catch {}
+    sessionId = null;
+    sessionStorage.removeItem("bais_session");
+    welcome();
+    inputEl.focus();
+  };
+
+  $("resetDataBtn").onclick = async () => {
+    if (busy) return;
+    if (!confirm("Restore orders.json to the original sample data?")) return;
+    await fetch("/api/reset-data", { method: "POST" });
+    addBubble("bot", "🔄 Sample order data has been restored to its original state.");
+  };
+
+  welcome();
+  checkHealth();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,66 @@
+[
+  {
+    "payment_id": "PAY-9001",
+    "order_id": "ORD-101",
+    "amount_omr": 239.5,
+    "payment_method": "Card",
+    "payment_status": "Paid",
+    "transaction_date": "2026-11-18"
+  },
+  {
+    "payment_id": "PAY-9002",
+    "order_id": "ORD-102",
+    "amount_omr": 34.5,
+    "payment_method": "Bank Transfer",
+    "payment_status": "Paid",
+    "transaction_date": "2026-11-22"
+  },
+  {
+    "payment_id": "PAY-9003",
+    "order_id": "ORD-103",
+    "amount_omr": 189.0,
+    "payment_method": "Cash on Delivery",
+    "payment_status": "Pending",
+    "transaction_date": "2026-11-26"
+  },
+  {
+    "payment_id": "PAY-9004",
+    "order_id": "ORD-104",
+    "amount_omr": 48.5,
+    "payment_method": "Card",
+    "payment_status": "Refunded",
+    "transaction_date": "2026-11-20"
+  },
+  {
+    "payment_id": "PAY-9005",
+    "order_id": "ORD-105",
+    "amount_omr": 549.0,
+    "payment_method": "Bank Transfer",
+    "payment_status": "Pending",
+    "transaction_date": "2026-11-27"
+  },
+  {
+    "payment_id": "PAY-9006",
+    "order_id": "ORD-106",
+    "amount_omr": 69.0,
+    "payment_method": "Card",
+    "payment_status": "Paid",
+    "transaction_date": "2026-11-15"
+  },
+  {
+    "payment_id": "PAY-9007",
+    "order_id": "ORD-107",
+    "amount_omr": 57.5,
+    "payment_method": "Cash on Delivery",
+    "payment_status": "Pending",
+    "transaction_date": "2026-11-24"
+  },
+  {
+    "payment_id": "PAY-9008",
+    "order_id": "ORD-108",
+    "amount_omr": 389.0,
+    "payment_method": "Card",
+    "payment_status": "Paid",
+    "transaction_date": "2026-11-28"
+  }
+]
